@@ -1,19 +1,20 @@
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using BepInEx.Unity.IL2CPP;
 using KnifeSprint.Patches;
 
 namespace KnifeSprint
 {
-    [BepInPlugin("com.20fpsguy.knifesprint", "KnifeSprint", "1.0.0")]
-    public class Plugin : BaseUnityPlugin
+    [BepInPlugin("com.20fpsguy.knifesprint", "KnifeSprint", "2.0.0")]
+    public class Plugin : BasePlugin
     {
         public static ManualLogSource LogSource;
         public static ConfigEntry<float> SpeedMultiplier;
 
-        private void Awake()
+        public override void Load()
         {
-            LogSource = Logger;
+            LogSource = Log;
 
             SpeedMultiplier = Config.Bind(
                 "General",
@@ -24,7 +25,6 @@ namespace KnifeSprint
                     new AcceptableValueRange<float>(1.0f, 2.0f))
             );
 
-            new ClampedSpeedPatch().Enable();
             new ApplyMotionPatch().Enable();
 
             LogSource.LogInfo("KnifeSprint loaded.");

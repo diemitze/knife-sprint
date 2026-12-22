@@ -1,8 +1,7 @@
 using Comfort.Common;
 using EFT;
 using HarmonyLib;
-using SPT.Reflection.Patching;
-using System;
+using SPTushonka.Reflection.Patching;
 using System.Reflection;
 using UnityEngine;
 
@@ -10,28 +9,25 @@ namespace KnifeSprint.Patches
 {
     public class ApplyMotionPatch : ModulePatch
     {
-        private static FieldInfo _playerField;
-
         protected override MethodBase GetTargetMethod()
         {
-            _playerField = AccessTools.Field(typeof(MovementContext), "_player");
             return AccessTools.Method(typeof(MovementState), nameof(MovementState.ApplyMotion));
         }
 
         [PatchPrefix]
         private static void Prefix(MovementState __instance, ref Vector3 motion)
         {
-            if (!__instance.MovementContext.IsSprintEnabled) return;
+            var context = __instance.MovementContext;
+            if (!context.IsSprintEnabled) return;
 
             var gameWorld = Singleton<GameWorld>.Instance;
-            if (gameWorld?.MainPlayer == null) return;
+            if (gameWorld == null || gameWorld.MainPlayer == null) return;
 
-            var player = _playerField.GetValue(__instance.MovementContext) as Player;
+            var player = context._player;
             if (player != gameWorld.MainPlayer) return;
 
             var hc = player.HandsController;
-            if (hc == null) return;
-            if (hc.GetType().Name.IndexOf("Knife", StringComparison.OrdinalIgnoreCase) < 0) return;
+            if (hc == null || hc.TryCast<Player.BaseKnifeController>() == null) return;
 
             motion *= Plugin.SpeedMultiplier.Value;
         }
